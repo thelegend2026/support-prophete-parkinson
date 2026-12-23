@@ -1,4 +1,4 @@
-# Support Prophete Parkinson
+# Support Prophete Markinson
 
 Bilingual French / Haitian Creole donation landing page. Responsive Liquid Glass design with PayPal.Me donation links.
 
