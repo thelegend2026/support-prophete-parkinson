@@ -4,6 +4,35 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const file = path.join(__dirname, 'index.html');
+// Seuls ces fichiers sont servis, en plus de la page elle-même.
+const ASSETS = {
+  'site.css': 'text/css; charset=utf-8', 'site.js': 'text/javascript; charset=utf-8', 'archivo.woff2': 'font/woff2',
+  'markinson.webp': 'image/webp', 'markinson-620.webp': 'image/webp', 'moncash.webp': 'image/webp', 'partage.jpg': 'image/jpeg', 'favicon.svg': 'image/svg+xml'
+};
+const PAGE_HEADERS = {
+  'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
+  'content-security-policy': "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+};
+
+function sendAsset(name, res) {
+  if (!Object.hasOwn(ASSETS, name)) { res.writeHead(404, {'content-type':'text/plain'}); return res.end('Not found'); }
+  fs.readFile(path.join(__dirname, 'assets', name), (err, data) => {
+    if (err) { res.writeHead(404, {'content-type':'text/plain'}); return res.end('Not found'); }
+    res.writeHead(200, {'content-type': ASSETS[name], 'x-content-type-options': 'nosniff', 'cache-control': /^site\./.test(name) ? 'no-cache' : 'public, max-age=604800'});
+    res.end(data);
+  });
+}
+
+function sendPage(req, res, cache) {
+  fs.readFile(file, 'utf8', (err, html) => {
+    if (err) { res.writeHead(500); return res.end('Unable to load site'); }
+    // WhatsApp et Facebook exigent une adresse complète pour l'image de partage.
+    const host = String(req.headers.host || '').replace(/[^a-zA-Z0-9.:-]/g, '');
+    const origin = (secureCookie(req) ? 'https://' : 'http://') + host;
+    res.writeHead(200, {...PAGE_HEADERS, 'cache-control': cache});
+    res.end(html.replace('content="/assets/partage.jpg"', 'content="' + origin + '/assets/partage.jpg"'));
+  });
+}
 const COOKIE = 'onemarkinson_access';
 const SESSION_SECONDS = 12 * 60 * 60;
 const attempts = new Map();
@@ -21,16 +50,15 @@ function send(res, status, body, headers = {}) {
 function loginPage(message = '') {
   return `<!doctype html>
 <html lang="ht"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aksè prive — Support Prophete Markinson</title>
+<title>Aksè prive | Sipò Pwofèt Markinson</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#163b69,#071326 65%);font-family:Arial,sans-serif;color:#f4f8ff}
-.panel{width:min(100%,410px);padding:34px 26px;border:1px solid #ffffff25;border-radius:25px;background:#ffffff12;backdrop-filter:blur(22px);box-shadow:0 24px 80px #0008;text-align:center}
-.lock{font-size:38px;margin-bottom:12px}.eyebrow{color:#9fcaff;font-size:12px;letter-spacing:2px;text-transform:uppercase}
-h1{font-size:25px;margin:12px 0}.desc{color:#c2d0e2;line-height:1.6;font-size:14px}
-input{width:100%;margin:18px 0 12px;padding:16px;border-radius:13px;border:1px solid #ffffff35;background:#071426;color:white;font-size:16px;outline:none}
-button{width:100%;padding:15px;border:0;border-radius:13px;background:linear-gradient(100deg,#168cff,#55b5ff);color:#04152a;font-size:15px;font-weight:800;cursor:pointer}
-.error{color:#ffb2b2;font-size:13px;min-height:18px;margin:0 0 10px}
-</style></head><body><main class="panel"><div class="lock">🔐</div><div class="eyebrow">Aksè prive</div><h1>Support Prophete Markinson</h1><p class="desc">Sit sa a poko ouvri pou piblik la. Antre modpas otorizasyon an pou kontinye.</p><form method="POST" action="/login"><input type="password" name="password" placeholder="Antre modpas la" autocomplete="current-password" required autofocus><div class="error">${message}</div><button type="submit">ANTRE SOU SIT LA</button></form></main></body></html>`;
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#E8D2EC;font-family:system-ui,Arial,sans-serif;color:#15101A}
+.panel{width:min(100%,420px);padding:32px 28px;border-radius:14px;background:#15101A;color:#fff}
+h1{font-size:27px;line-height:1.15;margin:0 0 12px}.desc{color:#CFC3D5;line-height:1.55;margin:0}
+input{width:100%;margin:20px 0 10px;padding:14px;border-radius:8px;border:1.5px solid #8B7D93;background:none;color:#fff;font-size:16px}
+button{width:100%;padding:15px;border:0;border-radius:8px;background:#C68FCE;color:#15101A;font-size:17px;font-weight:700;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.error{color:#FFB9B3;min-height:22px;margin:0 0 8px}
+</style></head><body><main class="panel"><h1>Sipò Pwofèt Markinson</h1><p class="desc">Sit sa a poko ouvri pou piblik la. Antre modpas otorizasyon an pou kontinye.</p><form method="POST" action="/login"><input type="password" name="password" placeholder="Modpas" aria-label="Modpas" autocomplete="current-password" required autofocus><div class="error">${message}</div><button type="submit">Antre sou sit la</button></form></main></body></html>`;
 }
 
 function validSession(req) {
@@ -77,11 +105,10 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(303, { Location: '/' });
       return res.end();
     }
-    return fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(500); return res.end('Unable to load site'); }
-      res.writeHead(200, {'content-type':'text/html; charset=utf-8','cache-control':'no-cache'});
-      res.end(data);
-    });
+    if (pathname.startsWith('/assets/')) return sendAsset(pathname.slice(8), res);
+    if (pathname === '/' || pathname === '/index.html') return sendPage(req, res, 'no-cache');
+    res.writeHead(303, { Location: '/' });
+    return res.end();
   }
 
   if (!process.env.SITE_PASSWORD_HASH || !process.env.SITE_AUTH_SECRET) {
@@ -126,13 +153,8 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
-  if (pathname === '/' || pathname === '/index.html') {
-    return fs.readFile(file, (err, data) => {
-      if (err) { res.writeHead(500); return res.end('Unable to load site'); }
-      res.writeHead(200, {'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
-      res.end(data);
-    });
-  }
+  if (pathname.startsWith('/assets/')) return sendAsset(pathname.slice(8), res);
+  if (pathname === '/' || pathname === '/index.html') return sendPage(req, res, 'no-store');
 
   res.writeHead(404, {'content-type':'text/plain'});
   res.end('Not found');
