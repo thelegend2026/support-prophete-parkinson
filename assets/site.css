@@ -21,9 +21,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .carte{grid-column:2;grid-row:1/3;align-self:start}.tete,.suite{grid-column:1}
 .bouton.contour{background:none;color:var(--noir);border:2px solid var(--noir)}.bouton.contour:hover{background:var(--noir);color:#fff}
 .carte>.contour{width:100%;text-align:center;margin-top:.8rem}
-.donateurs li{display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;border-top:1px solid #DFD3E3;padding-block:.85rem}.donateurs li p,.donateurs li small{grid-column:1/3;color:var(--doux)}.donateurs li p{color:var(--encre);overflow-wrap:anywhere}small{font-size:.95rem;color:var(--doux)}
 .histoire{display:grid;gap:1.9rem}.histoire p{max-width:62ch}.intro{font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem);line-height:1.4;font-weight:500}
-.causes{display:grid;grid-template-columns:1fr 1fr;gap:1.7rem 2.2rem}.causes li{border-top:3px solid var(--orchidee);padding-top:.9rem}.causes h2{font-size:1.3rem;margin-bottom:.4rem}
+.causes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.7rem 2.2rem}.causes li{border-top:3px solid var(--orchidee);padding-top:.9rem}.causes h2{font-size:1.3rem;margin-bottom:.4rem}
 .barre{display:none}
 .don{background:var(--noir);color:#fff;border-radius:14px;padding:1.7rem;position:relative}
 .don h2{font-size:1.7rem;margin-bottom:1rem}fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:.6rem}
@@ -36,6 +35,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .moncash{border-top:1px solid var(--trait);margin-top:1.3rem;padding-top:1.3rem}.moncash h3{display:flex;align-items:center;gap:.7rem;font-size:1.06rem;font-stretch:100%;letter-spacing:-.01em}.moncash img{border-radius:5px;background:#fff;height:auto;flex:none}
 .numero{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.9rem}.numero strong{font-size:1.45rem;font-weight:750;letter-spacing:-.01em;white-space:nowrap}.numero button{border:1.5px solid #8B7D93;background:none;border-radius:8px;padding:.5rem .9rem;font-weight:600}.numero button:hover{border-color:#fff}
 footer{background:var(--noir);color:#D9CCDE;padding-block:2rem}
+@media(min-width:901px) and (min-height:760px){.carte{position:sticky;top:1.2rem}}
 @media(max-width:900px){.collecte{grid-template-columns:minmax(0,1fr)}.carte{grid-column:1;grid-row:auto}.tete h1{margin-bottom:1.1rem}
 .affiche{aspect-ratio:10/8.7;margin-inline:calc(-1*clamp(1.15rem,4vw,2.5rem));border-radius:0}.affiche img{width:80cqw;top:14cqw}
 .don{border-radius:0;margin-inline:calc(-1*clamp(1.15rem,4vw,2.5rem));padding:1.7rem clamp(1.15rem,4vw,2.5rem) 2rem}.collecte{gap:0}.carte>.contour{margin-top:1.2rem}.suite{margin-top:2.6rem}
