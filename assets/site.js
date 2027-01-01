@@ -6,13 +6,15 @@
   let lang = 'fr', copied;
   const t = (fr, ht) => lang === 'ht' ? ht : fr;
 
+  const invite = () => t('Une école, un toit, un métier : soutenez la collecte du Prophète Markinson.', 'Yon lekòl, yon kay, yon metye: ann soutni kolèk Pwofèt Markinson an.');
+
   function setLang(next) {
     lang = next === 'ht' ? 'ht' : 'fr';
     document.documentElement.lang = lang;
     texts.forEach(x => { x.el.textContent = x[lang]; });
     document.title = t('Soutenir le Prophète Markinson', 'Soutni Pwofèt Markinson');
     document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-    $('partager').href = 'https://wa.me/?text=' + encodeURIComponent(t('Soutenez le Prophète Markinson : ', 'Ann soutni Pwofèt Markinson: ') + location.origin + '/');
+    document.querySelectorAll('.partage').forEach(a => { a.href = 'https://wa.me/?text=' + encodeURIComponent(invite() + ' ' + location.origin + '/'); });
     $('erreur').textContent = '';
   }
   document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
@@ -52,6 +54,12 @@
     clearTimeout(copied);
     copied = setTimeout(() => { $('copier').textContent = t('Copier', 'Kopye'); $('etat').textContent = ''; }, 2200);
   });
+  document.querySelectorAll('.partage').forEach(a => a.addEventListener('click', e => {
+    if (!navigator.share) return;
+    e.preventDefault();
+    navigator.share({ title: document.title, text: invite(), url: location.origin + '/' }).catch(() => {});
+  }));
+  new IntersectionObserver(([x]) => { $('barre').hidden = x.isIntersecting; }).observe($('don'));
   $('annee').textContent = new Date().getFullYear();
   show();
 })();
